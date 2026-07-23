@@ -1,0 +1,67 @@
+/* Estilos existentes */
+.sidebar {
+  height: 100vh;
+  background-color: #4769ff;
+  min-width: 250px;
+  max-width: 250px;
+}
+
+/* ... el resto de tus estilos ... */
+
+.sidebar a {
+  color: black;
+}
+
+.main-content {
+  padding: 30px;
+}
+
+.large-heading {
+  font-size: 35px;
+}
+
+.dropdown-menu {
+  background-color: #4769ff; /* Puedes cambiar el color aquí */
+}
+
+.dropdown-item:hover {
+  background-color: #4769ff; /* Color de fondo al pasar el cursor */
+  color: #ffffff; /* Color del texto al pasar el cursor */
+}
+
+.nav-link:hover {
+  color: #ffffff; /* Color del texto al pasar el cursor */
+}
+
+/* Nuevos estilos para el dropdown con flecha */
+.nav-item.dropdown {
+  display: flex;
+  align-items: center;
+}
+
+.nav-item.dropdown .nav-link {
+  padding: 0.5rem 0.5rem; /* Ajusta el padding según sea necesario */
+}
+
+.nav-item.dropdown .dropdown-toggle {
+  margin-left: 0.5rem; /* Espacio entre el texto y la flecha */
+  color: black; /* Color del ícono de la flecha */
+}
+
+.nav-item.dropdown .dropdown-toggle:hover {
+  color: #ffffff; /* Color del ícono de la flecha al pasar el cursor */
+}
+
+/* Ajustes adicionales para el dropdown */
+.nav-item.dropdown .dropdown-menu {
+  margin-top: 0; /* Elimina el margen superior del dropdown */
+}
+
+.nav-item.dropdown .dropdown-item {
+  color: black; /* Color del texto de los ítems del dropdown */
+}
+
+.nav-item.dropdown .dropdown-item:hover {
+  background-color: #4769ff; /* Color de fondo al pasar el cursor */
+  color: #ffffff; /* Color del texto al pasar el cursor */
+}
