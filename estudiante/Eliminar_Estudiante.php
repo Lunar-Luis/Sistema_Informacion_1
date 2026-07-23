@@ -1,25 +1,25 @@
 <?php
-if (!empty($_GET["id"])) {
+/** Elimina un estudiante. Requiere $conexion. Define $eliminarMensaje. */
+$eliminarMensaje = '';
 
-    $id = $_GET["id"];
+if (!empty($_GET['id'])) {
+    $id = (int) $_GET['id'];
 
+    // Bloquear si tiene inscripciones asociadas.
+    $stmt = $conexion->prepare("SELECT COUNT(*) AS total FROM inscripcion WHERE Id_Estudi = ?");
+    $stmt->bind_param('i', $id);
+    $stmt->execute();
+    $total = (int) $stmt->get_result()->fetch_object()->total;
+    $stmt->close();
 
-    //Si no hay ningun impedimento, elimnamos
-    $sql = $conexion->query("DELETE from estudiante where Id_Estudiante=$id");
-
-    if ($sql == 1) {
-        echo '<div class="alert alert-success">Estudiante eliminado correctamente</div>';
+    if ($total > 0) {
+        $eliminarMensaje = '<div class="alert alert-danger">No se puede eliminar el estudiante porque tiene inscripciones asociadas.</div>';
     } else {
-        echo '<div class="alert alert-danger">Error al eliminar</div>';
+        $stmt = $conexion->prepare("DELETE FROM estudiante WHERE Id_Estudiante = ?");
+        $stmt->bind_param('i', $id);
+        $eliminarMensaje = $stmt->execute()
+            ? '<div class="alert alert-success">Estudiante eliminado correctamente</div>'
+            : '<div class="alert alert-danger">Error al eliminar</div>';
+        $stmt->close();
     }
-
-
-?>
-
-    <script>
-        window.history.replaceState(null, null, window.location.pathname);
-    </script>
-
-<?php
 }
-?>

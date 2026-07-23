@@ -82,15 +82,18 @@ function Alergicos2($Ale)
 <?php
 function party($Par)
 {
-    include "../conexion/conexion.php";
-    $sql = $conexion->query("SELECT * FROM estudiante WHERE NoPartidaNacimiento = '$Par'");
+    $conexion = db();
+    $stmt = $conexion->prepare("SELECT Id_Estudiante FROM estudiante WHERE NoPartidaNacimiento = ?");
+    $stmt->bind_param('s', $Par);
+    $stmt->execute();
+    $existe = $stmt->get_result()->num_rows > 0;
+    $stmt->close();
 
-    if ($sql->num_rows > 0) {
+    if ($existe) {
         echo '<div class="alert alert-danger">La partida de nacimiento ya está registrada</div>';
         return true;
-    } else {
-        return false;
     }
+    return false;
 }
 ?>
 
@@ -347,9 +350,12 @@ if (!empty($_POST["btnAgregar"])) {
 
         if ($paso == true) {
 
-            //Aquí buscamos si la cedula ya existe en la tabla padremadreyresponsable
-            $validar = "SELECT * FROM persona WHERE cedula='$cedula' and Id_Persona not IN (SELECT Id_Persona FROM padremadrerepresentante)";
-            $validando = $conexion->query($validar);
+            //Aquí buscamos si la cedula ya existe y no pertenece a un representante
+            $stmt = $conexion->prepare("SELECT Id_Persona FROM persona WHERE Cedula = ? AND Id_Persona NOT IN (SELECT Id_Persona FROM padremadrerepresentante)");
+            $stmt->bind_param('s', $cedula);
+            $stmt->execute();
+            $validando = $stmt->get_result();
+            $stmt->close();
 
             if ($validando->num_rows > 0) {
                 echo '<div class="alert alert-danger">La cedula ya existe y no pertenece a un representante </div>';
@@ -396,14 +402,15 @@ if (!empty($_POST["btnAgregar"])) {
                             $stmt_estudiante->bind_param("iissssissssisssss", $IdEstudiante, $nextIdPersona, $cedulaEstudiantil, $PartidaNacimiento, $Fnacimiento, $Sexo, $direccion_Nacimiento, $TlfEmergencia, $AlergicoMedicamento,  $AlergicoComida, $Enfermedad, $Vivecon, $Estatura, $Peso, $TallaCamisa, $TallaCalzado, $TallaPantalon);
 
                             if ($stmt_estudiante->execute()) {
-                                header('location:../Lista_Estudiante.php?success=1');
+                                $stmt_estudiante->close();
+                                redirect('Lista_Estudiante.php?success=1');
                             } else {
                                 echo "Error al insertar en estudiante: " . $stmt_estudiante->error;
                             }
 
-                            $stmt_profesor->close();
+                            $stmt_estudiante->close();
                         } else {
-                            echo "Error en la preparación de la consulta para profesor: " . $conexion->error;
+                            echo "Error en la preparación de la consulta para estudiante: " . $conexion->error;
                         }
                     } else {
                         echo "Error al insertar en persona: " . $stmt_persona->error;

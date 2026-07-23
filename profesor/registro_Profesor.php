@@ -75,12 +75,15 @@
     {
         if(!empty($Cor))
         {
-            include "../conexion/conexion.php";
-            $sql = $conexion->query("SELECT * FROM persona WHERE CorreoElectronico = '$Cor' AND Id_Persona != '$Cod'");
-            $sql2 = $conexion->query("SELECT * FROM profesor WHERE CorreoElectronico2 = '$Cor' AND Id_Persona != '$Cod'");
+            $conexion = db();
+            $st = $conexion->prepare("SELECT Id_Persona FROM persona WHERE CorreoElectronico = ? AND Id_Persona != ?");
+            $st->bind_param('si', $Cor, $Cod);
+            $st->execute(); $sql = $st->get_result(); $st->close();
+            $st = $conexion->prepare("SELECT Id_Profesor FROM profesor WHERE CorreoElectronico2 = ? AND Id_Persona != ?");
+            $st->bind_param('si', $Cor, $Cod);
+            $st->execute(); $sql2 = $st->get_result(); $st->close();
 
-    
-            if ($sql->num_rows > 0) 
+            if ($sql->num_rows > 0)
             {
                 echo '<div class="alert alert-danger">El correo electr贸nico 2 ya se encuentra registrado</div>';
                 return true;
@@ -111,10 +114,13 @@
         if($IK == 0)
        {
             
-            $sql = $conexion->query("SELECT * FROM persona WHERE CorreoElectronico = '$Cor'");
-            $sql2 = $conexion->query("SELECT * FROM profesor WHERE CorreoElectronico2 = '$Cor'");
-            
-            if ($sql->num_rows > 0) 
+            $conexion = db();
+            $st = $conexion->prepare("SELECT Id_Persona FROM persona WHERE CorreoElectronico = ?");
+            $st->bind_param('s', $Cor); $st->execute(); $sql = $st->get_result(); $st->close();
+            $st = $conexion->prepare("SELECT Id_Profesor FROM profesor WHERE CorreoElectronico2 = ?");
+            $st->bind_param('s', $Cor); $st->execute(); $sql2 = $st->get_result(); $st->close();
+
+            if ($sql->num_rows > 0)
             {
                 echo '<div class="alert alert-danger">El correo electr贸nico ya se encuentra registrado</div>';
                 return true;
@@ -133,11 +139,13 @@
        {
             if(!empty($Cor))
             {
-                include "../conexion/conexion.php";
-                $sql = $conexion->query("SELECT * FROM persona WHERE CorreoElectronico = '$Cor'");
-                $sql2 = $conexion->query("SELECT * FROM profesor WHERE CorreoElectronico2 = '$Cor'");
-                
-                if ($sql->num_rows > 0) 
+                $conexion = db();
+                $st = $conexion->prepare("SELECT Id_Persona FROM persona WHERE CorreoElectronico = ?");
+                $st->bind_param('s', $Cor); $st->execute(); $sql = $st->get_result(); $st->close();
+                $st = $conexion->prepare("SELECT Id_Profesor FROM profesor WHERE CorreoElectronico2 = ?");
+                $st->bind_param('s', $Cor); $st->execute(); $sql2 = $st->get_result(); $st->close();
+
+                if ($sql->num_rows > 0)
                 {
                     echo '<div class="alert alert-danger">El correo electr贸nico 2 ya se encuentra registrado</div>';
                     return true;
@@ -166,10 +174,13 @@
 <?php
     function ObtenerID($ced)
     {
-        include "../conexion/conexion.php";
-        $sql = $conexion->query("SELECT Id_Persona FROM persona WHERE Cedula = '$ced'");
-        $Per = $sql->fetch_object();
-        return $Per->Id_Persona;
+        $conexion = db();
+        $st = $conexion->prepare("SELECT Id_Persona FROM persona WHERE Cedula = ?");
+        $st->bind_param('s', $ced);
+        $st->execute();
+        $Per = $st->get_result()->fetch_object();
+        $st->close();
+        return $Per->Id_Persona ?? null;
     }
 ?>
 

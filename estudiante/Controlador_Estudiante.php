@@ -62,17 +62,20 @@ function Alergicos2($Ale)
 ?>
 
 <?php
-function party($Par)
+function party($Par, $idEstudiante = 0)
 {
-    include "../conexion/conexion.php";
-    $sql = $conexion->query("SELECT * FROM estudiante WHERE NoPartidaNacimiento = '$Par' and Id_Estudiante != (SELECT Id_Estudiante FROM estudiante WHERE NoPartidaNacimiento = '$Par')");
+    $conexion = db();
+    $stmt = $conexion->prepare("SELECT Id_Estudiante FROM estudiante WHERE NoPartidaNacimiento = ? AND Id_Estudiante != ?");
+    $stmt->bind_param('si', $Par, $idEstudiante);
+    $stmt->execute();
+    $existe = $stmt->get_result()->num_rows > 0;
+    $stmt->close();
 
-    if ($sql->num_rows > 0) {
+    if ($existe) {
         echo '<div class="alert alert-danger">La partida de nacimiento ya está registrada</div>';
         return true;
-    } else {
-        return false;
     }
+    return false;
 }
 ?>
 
@@ -127,7 +130,7 @@ if (!empty($_POST["btnModificar"])) {
             echo '<div class="alert alert-danger">La partida de nacimiento no puede contener letras ni caracteres</div>';
             $_POST['PartidaNacimiento'] = '';
             $paso = false;
-        } elseif (party($PartidaNacimiento)) {
+        } elseif (party($PartidaNacimiento, (int) ($_POST['IdEstudiante'] ?? 0))) {
             $_POST['PartidaNacimiento'] = '';
             $paso = false;
         }

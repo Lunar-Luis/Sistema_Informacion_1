@@ -1,25 +1,13 @@
 <?php
-if (!empty($_GET["id"])) {
+/** Elimina un profesor. Requiere $conexion. Define $eliminarMensaje. */
+$eliminarMensaje = '';
 
-    $id = $_GET["id"];
-
-
-    //Si no hay ningun impedimento, elimnamos
-    $sql = $conexion->query("DELETE from profesor where Id_Profesor=$id");
-
-    if ($sql == 1) {
-        echo '<div class="alert alert-success">Profesor eliminado correctamente</div>';
-    } else {
-        echo '<div class="alert alert-danger">Error al eliminar</div>';
-    }
-
-
-?>
-
-    <script>
-        window.history.replaceState(null, null, window.location.pathname);
-    </script>
-
-<?php
+if (!empty($_GET['id'])) {
+    $id = (int) $_GET['id'];
+    $stmt = $conexion->prepare("DELETE FROM profesor WHERE Id_Profesor = ?");
+    $stmt->bind_param('i', $id);
+    $eliminarMensaje = $stmt->execute()
+        ? '<div class="alert alert-success">Profesor eliminado correctamente</div>'
+        : '<div class="alert alert-danger">Error al eliminar</div>';
+    $stmt->close();
 }
-?>
