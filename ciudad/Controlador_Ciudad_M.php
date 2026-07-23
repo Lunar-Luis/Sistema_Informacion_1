@@ -1,52 +1,34 @@
-
 <?php
-    if (!empty($_POST["btnModificar"])) 
-    {
-        if (!empty($_POST["NombreCIudad"]) and !empty($_POST["Select_Parroquia"])) 
-        {
-            //Primero, verificamos que el nombre de la ciudad no contenga números ni caracteres especiales
-            if (preg_match('/[0-9]/', $_POST["NombreCIudad"]) or preg_match('/[#$%^&*()+=\-\[\]\';,.\/{}|":<>?~\\\\]/', $_POST["NombreCIudad"]))
-            {
-                echo '<div class="alert alert-danger">La ciudad no puede contener numeros ni caracteres especiales</div>';
-                
-            }
-            else
-            {
-                
-                //Verificar si la ciudad ya existe
-                $NombreCIudad=$_POST["NombreCIudad"];
-                $ID = $_POST["IdCiudad"];
-                $SelectParroquia = $_POST["Select_Parroquia"];
+/** Modificación de ciudad. Requiere $conexion. Consultas preparadas. */
+if (!empty($_POST["btnModificar"])) {
+    if (!empty($_POST["NombreCiudad"]) && !empty($_POST["Select_Parroquia"])) {
+        if (preg_match('/[0-9]/', $_POST["NombreCiudad"]) || preg_match('/[#$%^&*()+=\-\[\]\';,.\/{}|":<>?~\\\\]/', $_POST["NombreCiudad"])) {
+            echo '<div class="alert alert-danger">La ciudad no puede contener números ni caracteres especiales</div>';
+        } else {
+            $NombreCiudad    = ucfirst(strtolower(trim($_POST["NombreCiudad"])));
+            $ID              = (int) $_POST["IdCiudad"];
+            $SelectParroquia = (int) $_POST["Select_Parroquia"];
 
-                $validar = "SELECT * FROM ciudad WHERE Descripcion_C='$NombreCIudad' AND Id_Ciudad != $ID AND Id_Parroquias='$SelectParroquia'";
-                $validando = $conexion->query($validar);
-                if ($validando->num_rows > 0) 
-                {
-                    echo '<div class="alert alert-danger">La ciudad ya se encuentra registrado</div>';
-                } 
-                else 
-                {
-                    //Si llegamos hasta aquí podemos insertar.
-                    $sql = $conexion->query(" UPDATE ciudad set Descripcion_C='$NombreCIudad', Id_Parroquias='$SelectParroquia' where Id_Ciudad=$ID");
-    
-                    if ($sql) 
-                    {
-                        
-                        header('location:../Lista_Ciudad.php?success=2');
-                    } 
-                    else
-                    {
-                        echo '<div class="alert alert-danger">Error al registrar</div>';
-                    }
+            $stmt = $conexion->prepare("SELECT Id_Ciudad FROM ciudad WHERE Descripcion_C = ? AND Id_Ciudad != ? AND Id_Parroquias = ?");
+            $stmt->bind_param('sii', $NombreCiudad, $ID, $SelectParroquia);
+            $stmt->execute();
+            $duplicado = $stmt->get_result()->num_rows > 0;
+            $stmt->close();
+
+            if ($duplicado) {
+                echo '<div class="alert alert-danger">La ciudad ya se encuentra registrada</div>';
+            } else {
+                $stmt = $conexion->prepare("UPDATE ciudad SET Descripcion_C = ?, Id_Parroquias = ? WHERE Id_Ciudad = ?");
+                $stmt->bind_param('sii', $NombreCiudad, $SelectParroquia, $ID);
+                if ($stmt->execute()) {
+                    $stmt->close();
+                    redirect('Lista_Ciudad.php?success=2');
                 }
+                echo '<div class="alert alert-danger">Error al registrar</div>';
+                $stmt->close();
             }
-            
-            
-           
-        } 
-        else 
-        {
-            echo '<div class="alert alert-warning">Algunos campos estan vacios</div>';
         }
+    } else {
+        echo '<div class="alert alert-warning">Algunos campos están vacíos</div>';
     }
-?>
+}

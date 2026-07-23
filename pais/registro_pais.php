@@ -1,57 +1,40 @@
 <?php
+/**
+ * Procesa el alta de un país. Requiere $conexion.
+ * Usa consultas preparadas para evitar inyección SQL.
+ */
 if (!empty($_POST["btnAgregar"])) {
-    if (!empty($_POST["NombrePais"]) and !empty($_POST["estatus"])) 
-    {
-        //Primero, verificamos que el nombre del país no contenga números ni caracteres especiales
-        if (preg_match('/[0-9]/', $_POST["NombrePais"]) or preg_match('/[#$%^&*()+=\-\[\]\';,.\/{}|":<>?~\\\\]/', $_POST["NombrePais"]))
-        {
-            echo '<div class="alert alert-danger">El nombre del pais no puede contener numeros ni caracteres especiales</div>';
-            
-        }
-        else
-        {
-            //Transformar a minusculas y poner en mayuscula la primera letra
-            $NombrePais = strtolower($_POST["NombrePais"]);
-            $NombrePais = ucfirst($NombrePais);
-            
-            //Verificamos si el país ya existe
-            $validar = "select * from pais where Descripcion='$NombrePais' ";
-            $validando = $conexion->query($validar);
+    if (!empty($_POST["NombrePais"]) && !empty($_POST["estatus"])) {
+        // El nombre no puede contener números ni caracteres especiales.
+        if (preg_match('/[0-9]/', $_POST["NombrePais"]) || preg_match('/[#$%^&*()+=\-\[\]\';,.\/{}|":<>?~\\\\]/', $_POST["NombrePais"])) {
+            echo '<div class="alert alert-danger">El nombre del país no puede contener números ni caracteres especiales</div>';
+        } else {
+            // Normaliza: primera letra en mayúscula.
+            $NombrePais = ucfirst(strtolower(trim($_POST["NombrePais"])));
+            $estatus    = $_POST["estatus"];
 
-            if ($validando->num_rows > 0) 
-            {
+            // ¿El país ya existe?
+            $stmt = $conexion->prepare("SELECT Id_Pais FROM pais WHERE Descripcion = ?");
+            $stmt->bind_param('s', $NombrePais);
+            $stmt->execute();
+            $existe = $stmt->get_result()->num_rows > 0;
+            $stmt->close();
+
+            if ($existe) {
                 echo '<div class="alert alert-danger">El Nombre del País ya se encuentra registrado</div>';
-            } 
-            else 
-            {
-                //Si llegamos hasta aquí quiere decir que todo está correcto y podemos ingresar los datos a la base de datos.
-                $estatus = $_POST["estatus"];
-                $idpais = $_POST["IdPais"];
-                $sql = $conexion->query("INSERT into pais(Id_Pais, Descripcion, Status) values( $idpais, '$NombrePais', '$estatus')");
-                
-                if ($sql==1) 
-                {
-                    header('location:../Lista_Pais.php?success=1');
-                } 
-                else 
-                {
+            } else {
+                $stmt = $conexion->prepare("INSERT INTO pais (Descripcion, Status) VALUES (?, ?)");
+                $stmt->bind_param('ss', $NombrePais, $estatus);
+                if ($stmt->execute()) {
+                    $stmt->close();
+                    redirect('Lista_Pais.php?success=1');
+                } else {
                     echo '<div class="alert alert-danger">Error al registrar</div>';
                 }
+                $stmt->close();
             }
-
         }
-
-    } 
-    else 
-    {
-        echo '<div class="alert alert-warning">Algunos campos estan vacios</div>';
-    } ?>
-
-    <script>
-        window.history.replaceState(null, null, window.location.pathname);
-    </script>
-
-<?php
+    } else {
+        echo '<div class="alert alert-warning">Algunos campos están vacíos</div>';
+    }
 }
-
-?>

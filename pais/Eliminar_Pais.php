@@ -1,37 +1,31 @@
-<?php  
-if (!empty($_GET["id"])) {  
-    
-    $id = $_GET["id"];  
+<?php
+/**
+ * Elimina un país si no tiene estados relacionados.
+ * Requiere que $conexion exista. Define $eliminarMensaje con el resultado
+ * (el listado lo imprime), en lugar de hacer echo directamente.
+ */
+$eliminarMensaje = '';
 
-    //Primero, verificamos si existen estados relacionados con el país  
-    $resultado = $conexion->query("SELECT COUNT(*) AS total FROM estado WHERE Id_Pais = $id");  
-    $fila = $resultado->fetch_object();  
+if (!empty($_GET['id'])) {
+    $id = (int) $_GET['id'];
 
-    if ($fila->total > 0) 
-    {  
-        // Si hay estados relacionados, mostramos un mensaje  
-        echo '<div class="alert alert-danger">No se puede eliminar el País porque está relacionado con uno o varios Estados.</div>';  
-    } 
-    else 
-    {  
-        // Si no hay relaciones, procedemos a eliminar el país  
-        $sql = $conexion->query("DELETE FROM pais WHERE Id_Pais = $id");  
-        
-        if ($sql) 
-        {  
-            echo '<div class="alert alert-success">País eliminado correctamente</div>';  
-        } 
-        else 
-        {  
-            echo '<div class="alert alert-danger">Error al eliminar</div>';  
-        }  
-    }  
-?>  
+    // ¿Existen estados relacionados con el país?
+    $stmt = $conexion->prepare("SELECT COUNT(*) AS total FROM estado WHERE Id_Pais = ?");
+    $stmt->bind_param('i', $id);
+    $stmt->execute();
+    $total = (int) $stmt->get_result()->fetch_object()->total;
+    $stmt->close();
 
-<script>  
-    window.history.replaceState(null, null, window.location.href);  
-</script>  
-
-<?php  
-}  
-?>
+    if ($total > 0) {
+        $eliminarMensaje = '<div class="alert alert-danger">No se puede eliminar el País porque está relacionado con uno o varios Estados.</div>';
+    } else {
+        $stmt = $conexion->prepare("DELETE FROM pais WHERE Id_Pais = ?");
+        $stmt->bind_param('i', $id);
+        if ($stmt->execute()) {
+            $eliminarMensaje = '<div class="alert alert-success">País eliminado correctamente</div>';
+        } else {
+            $eliminarMensaje = '<div class="alert alert-danger">Error al eliminar</div>';
+        }
+        $stmt->close();
+    }
+}

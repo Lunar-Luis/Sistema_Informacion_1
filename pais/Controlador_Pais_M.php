@@ -1,112 +1,72 @@
-<?php 
-    function Existe($ID)
-    {
-        include "../conexion/conexion.php";
-
-        $sql = "SELECT * FROM estado WHERE Id_Pais = '$ID'";
-        $result = $conexion->query($sql);
-        if ($result->num_rows > 0)
-        {
-            return true;
-        }
-        else
-        {
-            return false;
-        }  
-    }
-?>
-
-<?php 
-    function Activate($ID)
-    {
-        include "../conexion/conexion.php";
-        $sql = $conexion->query("SELECT * FROM pais where Id_Pais = '$ID'");
-        $datos = $sql->fetch_object();
-
-       
-        return $datos->Status;
-    }
-?>
-
-
 <?php
+/**
+ * Controlador de modificación de país. Requiere $conexion.
+ * Consultas preparadas para evitar inyección SQL.
+ */
 
-if (!empty($_POST["btnModificar"])) 
+/** ¿El país tiene estados asociados? */
+function paisTieneEstados(mysqli $conexion, int $id): bool
 {
-    if (!empty($_POST["NombrePais_M"]) and !empty($_POST["estatus_M"])) 
-    {
-        
-       
+    $stmt = $conexion->prepare("SELECT 1 FROM estado WHERE Id_Pais = ? LIMIT 1");
+    $stmt->bind_param('i', $id);
+    $stmt->execute();
+    $tiene = $stmt->get_result()->num_rows > 0;
+    $stmt->close();
+    return $tiene;
+}
 
-        //Una vez que el estatus fue verificado, verificamos que el nombre del país no contenga números ni caracteres especiales
-        if (preg_match('/[0-9]/', $_POST["NombrePais_M"]) or preg_match('/[#$%^&*()+=\-\[\]\';,.\/{}|":<>?~\\\\]/', $_POST["NombrePais_M"]))
-        {
-            echo '<div class="alert alert-danger">El nombre del pais no puede contener numeros ni caracteres especiales</div>';
-                
-         }
-        else
-        {
-            //Aquí verificamos si el país ya existe
-            $NombrePais = $_POST["NombrePais_M"];
-            $id = $_POST["IdPais_M"];
+/** Devuelve el estatus actual del país. */
+function estatusActualPais(mysqli $conexion, int $id): ?string
+{
+    $stmt = $conexion->prepare("SELECT Status FROM pais WHERE Id_Pais = ?");
+    $stmt->bind_param('i', $id);
+    $stmt->execute();
+    $obj = $stmt->get_result()->fetch_object();
+    $stmt->close();
+    return $obj->Status ?? null;
+}
 
-            $validar = "SELECT * FROM pais WHERE Descripcion='$NombrePais' AND Id_Pais != $id";
-            $validando = $conexion->query($validar);
+if (!empty($_POST["btnModificar"])) {
+    if (!empty($_POST["NombrePais_M"]) && !empty($_POST["estatus_M"])) {
+        if (preg_match('/[0-9]/', $_POST["NombrePais_M"]) || preg_match('/[#$%^&*()+=\-\[\]\';,.\/{}|":<>?~\\\\]/', $_POST["NombrePais_M"])) {
+            echo '<div class="alert alert-danger">El nombre del país no puede contener números ni caracteres especiales</div>';
+        } else {
+            $NombrePais = ucfirst(strtolower(trim($_POST["NombrePais_M"])));
+            $id         = (int) $_POST["IdPais_M"];
+            $estatus    = $_POST["estatus_M"];
 
-            if ($validando->num_rows > 0) 
-            {
+            // ¿Existe otro país con el mismo nombre?
+            $stmt = $conexion->prepare("SELECT Id_Pais FROM pais WHERE Descripcion = ? AND Id_Pais != ?");
+            $stmt->bind_param('si', $NombrePais, $id);
+            $stmt->execute();
+            $duplicado = $stmt->get_result()->num_rows > 0;
+            $stmt->close();
+
+            if ($duplicado) {
                 echo '<div class="alert alert-danger">El Nombre del País ya se encuentra registrado</div>';
-            } 
-            else 
-            {
-                //Si llegamos hasta aquí quiere decir que todo está correcto y podemos ingresar los datos a la base de datos.
-                $estatus = $_POST["estatus_M"];
+            } else {
+                $cambioEstatus = estatusActualPais($conexion, $id) !== $estatus;
 
-                    
-                    if(Existe($id) && (Activate($id) != $estatus))
-                    {
-                        
-                        $sql = $conexion->query("UPDATE pais SET Descripcion='$NombrePais', Status='$estatus' WHERE Id_Pais=$id");
-                        if ($sql != 1)    
-                        {
-                            echo '<div class="alert alert-danger">Error al actualizar el país.</div>';
-                        } 
-                        
-                        
-                        $sqlEstados = $conexion->query("UPDATE estado SET Status_E='$estatus' WHERE Id_Pais=$id");
-                        if ($sqlEstados == 1)
-                        {
-                            header('location:../Lista_Pais.php?success=2');
-                        }
-                        else
-                        {
-                            echo '<div class="alert alert-danger">Error al actualizar los estados asociados.</div>';
-                        }
+                $stmt = $conexion->prepare("UPDATE pais SET Descripcion = ?, Status = ? WHERE Id_Pais = ?");
+                $stmt->bind_param('ssi', $NombrePais, $estatus, $id);
+                $ok = $stmt->execute();
+                $stmt->close();
+
+                if (!$ok) {
+                    echo '<div class="alert alert-danger">Error al actualizar el país.</div>';
+                } else {
+                    // Si cambió el estatus y tiene estados, propaga el cambio.
+                    if ($cambioEstatus && paisTieneEstados($conexion, $id)) {
+                        $stmt = $conexion->prepare("UPDATE estado SET Status_E = ? WHERE Id_Pais = ?");
+                        $stmt->bind_param('si', $estatus, $id);
+                        $stmt->execute();
+                        $stmt->close();
                     }
-                    else
-                    {
-                        $sql = $conexion->query("UPDATE pais SET Descripcion='$NombrePais', Status='$estatus' WHERE Id_Pais=$id");
-                        if ($sql == 1)    
-                        {
-                            header('location:../Lista_Pais.php?success=2');
-                        } 
-                        else 
-                        {
-                            echo '<div class="alert alert-danger">Error al actualizar el país.</div>';
-                        }
-                    }
-                    
-                        
-                    
+                    redirect('Lista_Pais.php?success=2');
+                }
             }
         }
-            
-          
-        
-    } 
-    else 
-    {
-        echo '<div class="alert alert-warning">Algunos campos estan vacios</div>';
+    } else {
+        echo '<div class="alert alert-warning">Algunos campos están vacíos</div>';
     }
 }
-?>

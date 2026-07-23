@@ -1,67 +1,258 @@
-/* Estilos existentes */
+/* ==========================================================================
+   Sistema de Información Escolar — hoja de estilos
+   Diseño modernizado sobre Bootstrap 5.
+   ========================================================================== */
+
+:root {
+    --brand: #4f46e5;
+    --brand-dark: #4338ca;
+    --brand-light: #eef2ff;
+    --sidebar-bg: #1e293b;
+    --sidebar-bg-2: #0f172a;
+    --sidebar-text: #cbd5e1;
+    --sidebar-text-hover: #ffffff;
+    --sidebar-active: #4f46e5;
+    --content-bg: #f1f5f9;
+    --card-bg: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --sidebar-width: 260px;
+    --topbar-height: 62px;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, .08), 0 1px 2px rgba(15, 23, 42, .06);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background-color: var(--content-bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ============================ Layout ============================ */
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ============================ Sidebar ============================ */
 .sidebar {
-  height: 100vh;
-  background-color: #4769ff;
-  min-width: 250px;
-  max-width: 250px;
+    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
+    background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-bg-2) 100%);
+    color: var(--sidebar-text);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    transition: margin-left .25s ease;
 }
 
-/* ... el resto de tus estilos ... */
-
-.sidebar a {
-  color: black;
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: 1.25rem 1.25rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fff;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
 }
 
+.sidebar-brand i { color: var(--brand); font-size: 1.5rem; }
+
+.sidebar-nav {
+    padding: .75rem;
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+}
+
+.sidebar-nav .nav-link {
+    color: var(--sidebar-text);
+    padding: .6rem .85rem;
+    border-radius: 8px;
+    font-size: .95rem;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    transition: background-color .15s, color .15s;
+}
+
+.sidebar-nav .nav-link:hover {
+    background-color: rgba(255, 255, 255, .06);
+    color: var(--sidebar-text-hover);
+}
+
+.sidebar-nav .nav-link.active {
+    background-color: var(--sidebar-active);
+    color: #fff;
+    font-weight: 600;
+}
+
+.nav-group-toggle {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    color: var(--sidebar-text);
+    padding: .6rem .85rem;
+    border-radius: 8px;
+    font-size: .95rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+}
+
+.nav-group-toggle:hover { background-color: rgba(255, 255, 255, .06); color: #fff; }
+.nav-group-toggle .chevron { transition: transform .2s ease; font-size: .8rem; }
+.nav-group-toggle.collapsed .chevron { transform: rotate(-90deg); }
+
+.nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: .1rem;
+    padding: .15rem 0 .35rem .9rem;
+    margin-left: .5rem;
+    border-left: 1px solid rgba(255, 255, 255, .1);
+}
+
+.nav-group .nav-link { font-size: .9rem; padding: .45rem .7rem; }
+
+/* ============================ Topbar ============================ */
 .main-content {
-  padding: 30px;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
 }
 
-.large-heading {
-  font-size: 35px;
+.topbar {
+    height: var(--topbar-height);
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.25rem;
+    position: sticky;
+    top: 0;
+    z-index: 10;
 }
 
-.dropdown-menu {
-  background-color: #4769ff; /* Puedes cambiar el color aquí */
+.topbar-left { display: flex; align-items: center; gap: .75rem; }
+.breadcrumb-text { font-weight: 600; color: var(--text); }
+
+.btn-menu {
+    background: transparent;
+    border: 0;
+    font-size: 1.4rem;
+    color: var(--muted);
+    cursor: pointer;
+    display: none;
+    line-height: 1;
 }
 
-.dropdown-item:hover {
-  background-color: #4769ff; /* Color de fondo al pasar el cursor */
-  color: #ffffff; /* Color del texto al pasar el cursor */
+/* ============================ Contenido ============================ */
+.content-area {
+    padding: 1.75rem;
+    flex: 1;
 }
 
-.nav-link:hover {
-  color: #ffffff; /* Color del texto al pasar el cursor */
+.card-surface {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.5rem;
 }
 
-/* Nuevos estilos para el dropdown con flecha */
-.nav-item.dropdown {
-  display: flex;
-  align-items: center;
+.page-heading {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: .25rem;
 }
 
-.nav-item.dropdown .nav-link {
-  padding: 0.5rem 0.5rem; /* Ajusta el padding según sea necesario */
+.page-subtitle { color: var(--muted); margin-bottom: 1.25rem; }
+
+/* ============================ Tablas ============================ */
+.table {
+    margin-bottom: 0;
+    --bs-table-bg: transparent;
 }
 
-.nav-item.dropdown .dropdown-toggle {
-  margin-left: 0.5rem; /* Espacio entre el texto y la flecha */
-  color: black; /* Color del ícono de la flecha */
+.table thead th {
+    background-color: #f8fafc;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-size: .75rem;
+    letter-spacing: .04em;
+    border-bottom: 2px solid var(--border);
+    padding: .75rem 1rem;
 }
 
-.nav-item.dropdown .dropdown-toggle:hover {
-  color: #ffffff; /* Color del ícono de la flecha al pasar el cursor */
+.table tbody td { padding: .75rem 1rem; vertical-align: middle; }
+.table-hover tbody tr:hover { background-color: var(--brand-light); }
+
+/* Badges de estatus */
+.badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .3rem .65rem;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 600;
 }
 
-/* Ajustes adicionales para el dropdown */
-.nav-item.dropdown .dropdown-menu {
-  margin-top: 0; /* Elimina el margen superior del dropdown */
+.badge-status::before {
+    content: "";
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background: currentColor;
 }
 
-.nav-item.dropdown .dropdown-item {
-  color: black; /* Color del texto de los ítems del dropdown */
+.badge-active { background: #dcfce7; color: #16a34a; }
+.badge-inactive { background: #fee2e2; color: #dc2626; }
+
+/* ============================ Botones y forms ============================ */
+.btn-primary {
+    --bs-btn-bg: var(--brand);
+    --bs-btn-border-color: var(--brand);
+    --bs-btn-hover-bg: var(--brand-dark);
+    --bs-btn-hover-border-color: var(--brand-dark);
+    --bs-btn-active-bg: var(--brand-dark);
 }
 
-.nav-item.dropdown .dropdown-item:hover {
-  background-color: #4769ff; /* Color de fondo al pasar el cursor */
-  color: #ffffff; /* Color del texto al pasar el cursor */
+.btn { border-radius: 8px; }
+.form-control, .form-select { border-radius: 8px; }
+.form-control:focus, .form-select:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 .2rem rgba(79, 70, 229, .15);
+}
+
+.form-label { font-weight: 600; font-size: .9rem; margin-bottom: .3rem; }
+
+/* ============================ Responsive ============================ */
+@media (max-width: 992px) {
+    .btn-menu { display: inline-block; }
+    .sidebar {
+        position: fixed;
+        z-index: 1050;
+        margin-left: 0;
+        box-shadow: 4px 0 24px rgba(15, 23, 42, .25);
+    }
+    .app-shell.sidebar-collapsed .sidebar { margin-left: calc(-1 * var(--sidebar-width) - 10px); }
+    .main-content { width: 100%; }
+}
+
+@media (min-width: 993px) {
+    .app-shell.sidebar-collapsed .sidebar { margin-left: calc(-1 * var(--sidebar-width)); }
 }

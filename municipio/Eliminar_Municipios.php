@@ -1,38 +1,24 @@
 <?php
-    if (!empty($_GET["id"])) {
-            
-            $id=$_GET["id"];
-            
-            //Primero, verificamos si existen parroquias relacionados con el municipio  
-            $resultado = $conexion->query("SELECT COUNT(*) AS total FROM parroquia WHERE Id_Municipios = $id");  
-            $fila = $resultado->fetch_object(); 
+/** Elimina un municipio si no tiene parroquias. Requiere $conexion. */
+$eliminarMensaje = '';
 
-            if ($fila->total > 0) 
-            {  
-                //Si hay Parroquias relacionados, mostramos un mensaje  
-                echo '<div class="alert alert-danger">No se puede eliminar el Municipio porque porque está relacionado con una o varias Parroquias.</div>';  
-            }
-            else
-            {
-                //Si no hay ningun impedimento, elimnamos
-                $sql=$conexion->query("DELETE from municipio where Id_Municipio=$id");
+if (!empty($_GET['id'])) {
+    $id = (int) $_GET['id'];
 
-                if ($sql==1) 
-                {
-                    echo '<div class="alert alert-success">Municipio eliminado correctamente</div>';
-                } 
-                else 
-                {
-                    echo '<div class="alert alert-danger">Error al eliminar</div>';
-                }
-            }
+    $stmt = $conexion->prepare("SELECT COUNT(*) AS total FROM parroquia WHERE Id_Municipios = ?");
+    $stmt->bind_param('i', $id);
+    $stmt->execute();
+    $total = (int) $stmt->get_result()->fetch_object()->total;
+    $stmt->close();
 
-            ?>
-
-            <script>
-                window.history.replaceState(null, null, window.location.pathname);
-            </script>
-            
-        <?php
-        }
-?>
+    if ($total > 0) {
+        $eliminarMensaje = '<div class="alert alert-danger">No se puede eliminar el Municipio porque está relacionado con una o varias Parroquias.</div>';
+    } else {
+        $stmt = $conexion->prepare("DELETE FROM municipio WHERE Id_Municipio = ?");
+        $stmt->bind_param('i', $id);
+        $eliminarMensaje = $stmt->execute()
+            ? '<div class="alert alert-success">Municipio eliminado correctamente</div>'
+            : '<div class="alert alert-danger">Error al eliminar</div>';
+        $stmt->close();
+    }
+}
