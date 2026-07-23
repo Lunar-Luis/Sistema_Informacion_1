@@ -256,3 +256,44 @@ body {
 @media (min-width: 993px) {
     .app-shell.sidebar-collapsed .sidebar { margin-left: calc(-1 * var(--sidebar-width)); }
 }
+
+/* ==========================================================================
+   Compatibilidad con las vistas de formulario que aún usan el sidebar clásico
+   (markup .sidebar.p-3 + dropdowns de Bootstrap). Estas reglas hacen que se
+   vean coherentes con el nuevo tema oscuro sin reescribir cada archivo.
+   ========================================================================== */
+.sidebar.p-3 { padding-top: 1rem !important; }
+.sidebar .large-heading {
+    color: #fff !important;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    opacity: .6;
+    margin-bottom: 1rem;
+}
+.sidebar .nav-link {
+    color: var(--sidebar-text);
+    border-radius: 8px;
+    padding: .55rem .75rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+.sidebar .nav-link:hover { background-color: rgba(255, 255, 255, .06); color: #fff; }
+.sidebar .dropdown-item { color: var(--sidebar-text); }
+.sidebar .dropdown-menu {
+    background-color: var(--sidebar-bg-2);
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 8px;
+}
+.sidebar .dropdown-item:hover { background-color: var(--sidebar-active); color: #fff; }
+.sidebar .nav-item.dropdown .dropdown-toggle { color: var(--sidebar-text); }
+
+/* Barra superior azul clásica -> tono de marca. */
+.navbar.bg-primary { background-color: var(--brand) !important; }
+
+/* Contenedores de formulario clásicos: tarjeta con aire. */
+.main-content .col-9,
+.main-content .col-12 { }
+.border-info { border-color: var(--border) !important; }

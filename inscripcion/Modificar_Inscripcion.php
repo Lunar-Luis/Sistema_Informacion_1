@@ -62,7 +62,7 @@
                     include "../conexion/conexion.php";
                     include "../inscripcion/Controlador_Inscripcion.php";
 
-                    $id = $_GET["id"]; // Obtener el ID del estudiante desde la URL
+                    $id = (int) ($_GET["id"] ?? 0); // Obtener el ID del estudiante desde la URL
 
                     // Consulta SQL para obtener los datos del estudiante y su representante
                     $sql = "

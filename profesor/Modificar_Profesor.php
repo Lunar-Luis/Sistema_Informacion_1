@@ -62,7 +62,7 @@
                     include "../conexion/conexion.php";
                     include "../profesor/Controlador_Profesor.php";
 
-                    $id = $_GET["id"];
+                    $id = (int) ($_GET["id"] ?? 0);
                     $result = $conexion->query("SELECT *
                     FROM profesor 
                     INNER JOIN persona ON profesor.Id_Persona = persona.Id_Persona

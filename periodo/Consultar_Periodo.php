@@ -1,6 +1,6 @@
 <?php
 include "../conexion/conexion.php";
-$id = $_GET["id"];
+$id = (int) ($_GET["id"] ?? 0);
 
 $sql = $conexion->query("select * from periodoescolar where Id_PeriodoE=$id");
 
