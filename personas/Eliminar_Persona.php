@@ -1,28 +1,27 @@
 <?php
-if (!empty($_GET["id"])) {
-    $id = $_GET["id"];
-    //Primero, verificamos si existen ciudad relacionados con la parroquia 
-    $resultado = $conexion->query("SELECT COUNT(*) AS total FROM profesor WHERE Id_Persona = $id"); 
-    $fila = $resultado->fetch_object(); 
-    $resultado1 = $conexion->query("SELECT COUNT(*) AS total FROM padremadrerepresentante WHERE Id_Persona = $id"); 
-    $fila1 = $resultado1->fetch_object(); 
-    if ($fila->total > 0 || $fila1->total > 0){  
-        //Si hay ciudad relacionados, mostramos un mensaje  
-            echo '<div class="alert alert-danger">No se puede eliminar la persona porque está relacionada con otros datos.</div>';  
-    }else{
-        //Si no hay ningun impedimento, elimnamos
-        $sql = $conexion->query("DELETE from persona where Id_Persona=$id");
+/** Elimina una persona si no es profesor ni representante. Requiere $conexion. */
+$eliminarMensaje = '';
 
-        if ($sql == 1) {
-            echo '<div class="alert alert-success">Persona eliminado correctamente</div>';
-        } else {
-            echo '<div class="alert alert-danger">Error al eliminar</div>';
-        }
+if (!empty($_GET['id'])) {
+    $id = (int) $_GET['id'];
+
+    $stmt = $conexion->prepare("SELECT
+        (SELECT COUNT(*) FROM profesor WHERE Id_Persona = ?) +
+        (SELECT COUNT(*) FROM padremadrerepresentante WHERE Id_Persona = ?) +
+        (SELECT COUNT(*) FROM estudiante WHERE Id_Persona = ?) AS total");
+    $stmt->bind_param('iii', $id, $id, $id);
+    $stmt->execute();
+    $total = (int) $stmt->get_result()->fetch_object()->total;
+    $stmt->close();
+
+    if ($total > 0) {
+        $eliminarMensaje = '<div class="alert alert-danger">No se puede eliminar la persona porque está relacionada con otros datos.</div>';
+    } else {
+        $stmt = $conexion->prepare("DELETE FROM persona WHERE Id_Persona = ?");
+        $stmt->bind_param('i', $id);
+        $eliminarMensaje = $stmt->execute()
+            ? '<div class="alert alert-success">Persona eliminada correctamente</div>'
+            : '<div class="alert alert-danger">Error al eliminar</div>';
+        $stmt->close();
     }
-?>
-    <script>
-        window.history.replaceState(null, null, window.location.pathname);
-    </script>
-<?php
-    }
-?>
+}

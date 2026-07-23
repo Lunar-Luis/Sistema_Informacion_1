@@ -1,30 +1,25 @@
 <?php
-if (!empty($_GET["id"])) {
-    $id = $_GET["id"];
+/** Elimina un representante si no está asociado a estudiantes. Requiere $conexion. */
+$eliminarMensaje = '';
 
-    // Verificar si el padre está relacionado con algún estudiante
-    $sql_check = $conexion->prepare("SELECT COUNT(*) as total FROM estudiante WHERE ConQuienVive = ?");
-    $sql_check->bind_param("i", $id);
-    $sql_check->execute();
-    $result = $sql_check->get_result()->fetch_assoc();
+if (!empty($_GET['id'])) {
+    $id = (int) $_GET['id'];
 
-    if ($result["total"] > 0) {
-        echo '<div class="alert alert-danger">No se puede eliminar el representante porque está relacionado con uno o más estudiantes.</div>';
+    $stmt = $conexion->prepare("SELECT COUNT(*) AS total FROM estudiante WHERE ConQuienVive = ?");
+    $stmt->bind_param('i', $id);
+    $stmt->execute();
+    $total = (int) $stmt->get_result()->fetch_object()->total;
+    $stmt->close();
+
+    if ($total > 0) {
+        $eliminarMensaje = '<div class="alert alert-danger">No se puede eliminar el representante porque está relacionado con uno o más estudiantes.</div>';
     } else {
-        // Eliminar el representante
-        $sql_delete = $conexion->prepare("DELETE FROM padremadrerepresentante WHERE Id_Padre = ?");
-        $sql_delete->bind_param("i", $id);
-        $sql_delete->execute();
-
-        if ($sql_delete->affected_rows == 1) {
-            echo '<div class="alert alert-success">Representante eliminado correctamente</div>';
-        } else {
-            echo '<div class="alert alert-danger">Error al eliminar</div>';
-        }
+        $stmt = $conexion->prepare("DELETE FROM padremadrerepresentante WHERE Id_Padre = ?");
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
+        $eliminarMensaje = $stmt->affected_rows === 1
+            ? '<div class="alert alert-success">Representante eliminado correctamente</div>'
+            : '<div class="alert alert-danger">Error al eliminar</div>';
+        $stmt->close();
     }
 }
-?>
-
-<script>
-    window.history.replaceState(null, null, window.location.pathname);
-</script>
