@@ -1,37 +1,24 @@
-<?php  
-if (!empty($_GET["id"])) {  
-    
-    $id = $_GET["id"];  
+<?php
+/** Elimina un año escolar si no tiene inscripciones. Requiere $conexion. */
+$eliminarMensaje = '';
 
-    //Primero, verificamos si existen estados relacionados con el país  
-    $resultado = $conexion->query("SELECT COUNT(*) AS total FROM inscripcion WHERE Id_Ano = $id");  
-    $fila = $resultado->fetch_object();  
+if (!empty($_GET['id'])) {
+    $id = (int) $_GET['id'];
 
-    if ($fila->total > 0) 
-    {  
-        // Si hay estados relacionados, mostramos un mensaje  
-        echo '<div class="alert alert-danger">No se puede eliminar el Año Esccolar porque está relacionado con otros datos.</div>';  
-    } 
-    else 
-    {  
-        // Si no hay relaciones, procedemos a eliminar el país  
-        $sql = $conexion->query("DELETE FROM añoescolar WHERE Id_AñoE = $id");  
-        
-        if ($sql) 
-        {  
-            echo '<div class="alert alert-success">Año Escolar eliminado correctamente</div>';  
-        } 
-        else 
-        {  
-            echo '<div class="alert alert-danger">Error al eliminar</div>';  
-        }  
-    }  
-?>  
+    $stmt = $conexion->prepare("SELECT COUNT(*) AS total FROM inscripcion WHERE Id_Ano = ?");
+    $stmt->bind_param('i', $id);
+    $stmt->execute();
+    $total = (int) $stmt->get_result()->fetch_object()->total;
+    $stmt->close();
 
-<script>  
-    window.history.replaceState(null, null, window.location.href);  
-</script>  
-
-<?php  
-}  
-?>
+    if ($total > 0) {
+        $eliminarMensaje = '<div class="alert alert-danger">No se puede eliminar el Año Escolar porque está relacionado con otros datos.</div>';
+    } else {
+        $stmt = $conexion->prepare("DELETE FROM añoescolar WHERE Id_AñoE = ?");
+        $stmt->bind_param('i', $id);
+        $eliminarMensaje = $stmt->execute()
+            ? '<div class="alert alert-success">Año Escolar eliminado correctamente</div>'
+            : '<div class="alert alert-danger">Error al eliminar</div>';
+        $stmt->close();
+    }
+}

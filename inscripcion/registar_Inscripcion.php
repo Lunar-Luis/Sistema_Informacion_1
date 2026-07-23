@@ -1,38 +1,33 @@
 <?php
+/** Alta de inscripción. Requiere $conexion. Consultas preparadas. */
 if (!empty($_POST["btnAgregar"])) {
-    if (!empty($_POST["Select_Año_Escolar"]) and !empty($_POST["Select_Periodo_Escolar"])) {
-        $IdInscripcion=$_POST["IdInscripcion"];
-        $Id_Estudiante=$_POST["Id_Estudiante"];
-        $Select_Año_Escolar=$_POST["Select_Año_Escolar"];
-        $Select_Periodo_Escolar=$_POST["Select_Periodo_Escolar"];
-        $FInscripcion=$_POST["FInscripcion"];
-        $calificacion=$_POST["Sele_Calif"];
+    if (!empty($_POST["Id_Estudiante"]) && !empty($_POST["Select_Año_Escolar"]) && !empty($_POST["Select_Periodo_Escolar"])) {
+        $Id_Estudiante = (int) $_POST["Id_Estudiante"];
+        $Anio          = (int) $_POST["Select_Año_Escolar"];
+        $Periodo       = (int) $_POST["Select_Periodo_Escolar"];
+        $FInscripcion  = $_POST["FInscripcion"];
+        $calificacion  = $_POST["Sele_Calif"];
 
-        //Verificamos si el país ya existe
-        $validar = "SELECT * from inscripcion where Id_Inscripcion='$IdInscripcion' ";
-        $validando = $conexion->query($validar);
+        // Evitar inscribir dos veces al mismo estudiante en el mismo periodo.
+        $stmt = $conexion->prepare("SELECT Id_Inscripcion FROM inscripcion WHERE Id_Estudi = ? AND Id_Perio = ?");
+        $stmt->bind_param('ii', $Id_Estudiante, $Periodo);
+        $stmt->execute();
+        $existe = $stmt->get_result()->num_rows > 0;
+        $stmt->close();
 
-        if ($validando->num_rows > 0) {
-            echo '<div class="alert alert-danger">El Estudiante ya se encuentra registrado</div>';
+        if ($existe) {
+            echo '<div class="alert alert-danger">El estudiante ya se encuentra inscrito en este periodo</div>';
         } else {
-
-            $sql = $conexion->query("INSERT into inscripcion (Id_Inscripcion, Id_Estudi, Id_Perio, Id_Ano, Fecha_Inscripcion, Calificacion) values( $IdInscripcion, $Id_Estudiante, $Select_Periodo_Escolar, $Select_Año_Escolar, '$FInscripcion', '$calificacion')");
-
-            if ($sql == 1) {
-                header('location:../Lista_Inscripcion.php?success=1');
-            } else {
-                echo '<div class="alert alert-danger">Error al registrar</div>';
+            $stmt = $conexion->prepare("INSERT INTO inscripcion (Id_Estudi, Id_Perio, Id_Ano, Fecha_Inscripcion, Calificacion) VALUES (?, ?, ?, ?, ?)");
+            $stmt->bind_param('iiiss', $Id_Estudiante, $Periodo, $Anio, $FInscripcion, $calificacion);
+            if ($stmt->execute()) {
+                $stmt->close();
+                redirect('Lista_Inscripcion.php?success=1');
             }
+            echo '<div class="alert alert-danger">Error al registrar</div>';
+            $stmt->close();
         }
     } else {
-        echo '<div class="alert alert-warning">Algunos campos estan vacios</div>';
-    } ?>
-
-    <script>
-        window.history.replaceState(null, null, window.location.pathname);
-    </script>
-
-<?php
+        echo '<div class="alert alert-warning">Algunos campos están vacíos</div>';
+    }
 }
-
-?>

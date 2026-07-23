@@ -1,49 +1,36 @@
 <?php
+/** Alta de periodo escolar. Requiere $conexion. Consultas preparadas. */
 if (!empty($_POST["btnAgregar"])) {
-    if (!empty($_POST["NombrePeriodo"]) and !empty($_POST["FInicio"]) and !empty($_POST["FFinal"])) {
-        // Primero, verificamos que el nombre del período no contenga números ni caracteres especiales
+    if (!empty($_POST["NombrePeriodo"]) && !empty($_POST["FInicio"]) && !empty($_POST["FFinal"])) {
         if (preg_match('/[#$%^&*()+=\\[\]\';,.\/{}|":<>?~\\\\]/', $_POST["NombrePeriodo"])) {
             echo '<div class="alert alert-danger">El nombre del Periodo Escolar no puede contener caracteres especiales</div>';
         } else {
-            // Transformar a minúsculas y poner en mayúscula la primera letra
-            $NombrePeriodo = strtolower($_POST["NombrePeriodo"]);
-            $NombrePeriodo = ucfirst($NombrePeriodo);
+            $NombrePeriodo = ucfirst(strtolower(trim($_POST["NombrePeriodo"])));
+            $FInicio = $_POST["FInicio"];
+            $FFinal  = $_POST["FFinal"];
 
-            // Verificamos si el período ya existe
-            $validar = "SELECT * FROM periodoescolar WHERE Descripcion_PE='$NombrePeriodo'";
-            $validando = $conexion->query($validar);
+            $stmt = $conexion->prepare("SELECT Id_PeriodoE FROM periodoescolar WHERE Descripcion_PE = ?");
+            $stmt->bind_param('s', $NombrePeriodo);
+            $stmt->execute();
+            $existe = $stmt->get_result()->num_rows > 0;
+            $stmt->close();
 
-            if ($validando->num_rows > 0) {
+            if ($existe) {
                 echo '<div class="alert alert-danger">El Nombre del Periodo Escolar ya se encuentra registrado</div>';
+            } elseif (strtotime($FInicio) > strtotime($FFinal)) {
+                echo '<div class="alert alert-danger">La Fecha Final no puede ser menor que la Fecha de Inicio</div>';
             } else {
-                // Validar que la Fecha de Inicio no sea mayor que la Fecha Final
-                $FInicio = $_POST["FInicio"];
-                $FFinal = $_POST["FFinal"];
-
-                if (strtotime($FInicio) > strtotime($FFinal)) {
-                    echo '<div class="alert alert-danger">La Fecha Final no puede ser menor que la Fecha de Inicio</div>';
-                } else {
-                    // Si llegamos hasta aquí, todo está correcto y podemos ingresar los datos a la base de datos.
-                    $IdEscolar = $_POST["IdEscolar"];
-                    $sql = $conexion->query("INSERT INTO periodoescolar (Id_PeriodoE, Descripcion_PE, Fecha_Inicio, Fecha_Final) VALUES ($IdEscolar, '$NombrePeriodo', '$FInicio', '$FFinal')");
-
-                    if ($sql == 1) {
-                        header('location:../Lista_PeriodoEscolar.php?success=1');
-                    } else {
-                        echo '<div class="alert alert-danger">Error al registrar</div>';
-                    }
+                $stmt = $conexion->prepare("INSERT INTO periodoescolar (Descripcion_PE, Fecha_Inicio, Fecha_Final) VALUES (?, ?, ?)");
+                $stmt->bind_param('sss', $NombrePeriodo, $FInicio, $FFinal);
+                if ($stmt->execute()) {
+                    $stmt->close();
+                    redirect('Lista_PeriodoEscolar.php?success=1');
                 }
+                echo '<div class="alert alert-danger">Error al registrar</div>';
+                $stmt->close();
             }
         }
     } else {
         echo '<div class="alert alert-warning">Algunos campos están vacíos</div>';
     }
-?>
-
-<script>
-    window.history.replaceState(null, null, window.location.pathname);
-</script>
-
-<?php
 }
-?>

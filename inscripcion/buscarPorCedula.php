@@ -1,7 +1,9 @@
 <?php
-include "../conexion/conexion.php";
+require_once __DIR__ . '/../config/config.php';
+$conexion = db();
+header('Content-Type: application/json');
 
-$cedula = $_GET['cedula'];
+$cedula = $_GET['cedula'] ?? '';
 
 // Consulta SQL completa
 $sql = "
@@ -57,17 +59,13 @@ LEFT JOIN parroquia par_trabaja ON c_trabaja.Id_Parroquias = par_trabaja.Id_Parr
 LEFT JOIN municipio mun_trabaja ON par_trabaja.Id_Municipios = mun_trabaja.Id_Municipio
 LEFT JOIN estado est_trabaja ON mun_trabaja.Id_Estado = est_trabaja.Id_Estados
 LEFT JOIN pais pais_trabaja ON est_trabaja.Id_Pais = pais_trabaja.Id_Pais
-WHERE e.CedulaEstudiantil = '$cedula'
+WHERE e.CedulaEstudiantil = ?
 ";
 
-$result = $conexion->query($sql);
+$stmt = $conexion->prepare($sql);
+$stmt->bind_param('s', $cedula);
+$stmt->execute();
+$row = $stmt->get_result()->fetch_assoc();
+$stmt->close();
 
-if ($result->num_rows > 0) {
-    $row = $result->fetch_assoc();
-    echo json_encode($row);
-} else {
-    echo json_encode(null);
-}
-
-$conexion->close();
-?>
+echo json_encode($row ?: null);

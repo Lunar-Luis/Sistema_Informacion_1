@@ -1,57 +1,33 @@
 <?php
+/** Alta de año/grado escolar. Requiere $conexion. Consultas preparadas. */
 if (!empty($_POST["btnAgregar"])) {
-    if (!empty($_POST["NombreGrado"]) and !empty($_POST["Nivel"])) 
-    {
-        //Primero, verificamos que el nombre del país no contenga números ni caracteres especiales
-        if (preg_match('/[#$%^&*()+=\-\[\]\';,.\/{}|":<>?~\\\\]/', $_POST["NombreGrado"]))
-        {
+    if (!empty($_POST["NombreGrado"]) && !empty($_POST["Nivel"])) {
+        if (preg_match('/[#$%^&*()+=\-\[\]\';,.\/{}|":<>?~\\\\]/', $_POST["NombreGrado"])) {
             echo '<div class="alert alert-danger">El nombre del Grado no puede contener caracteres especiales</div>';
-            
-        }
-        else
-        {
-            //Transformar a minusculas y poner en mayuscula la primera letra
-            $NombreGrado = strtolower($_POST["NombreGrado"]);
-            $NombreGrado = ucfirst($NombreGrado);
-            
-            //Verificamos si el país ya existe
-            $validar = "select * from añoescolar where Descripcion_AÑ='$NombreGrado' ";
-            $validando = $conexion->query($validar);
+        } else {
+            $NombreGrado = ucfirst(strtolower(trim($_POST["NombreGrado"])));
+            $Nivel       = $_POST["Nivel"];
 
-            if ($validando->num_rows > 0) 
-            {
+            $stmt = $conexion->prepare("SELECT Id_AñoE FROM añoescolar WHERE Descripcion_AÑ = ?");
+            $stmt->bind_param('s', $NombreGrado);
+            $stmt->execute();
+            $existe = $stmt->get_result()->num_rows > 0;
+            $stmt->close();
+
+            if ($existe) {
                 echo '<div class="alert alert-danger">El Nombre del Grado ya se encuentra registrado</div>';
-            } 
-            else 
-            {
-                //Si llegamos hasta aquí quiere decir que todo está correcto y podemos ingresar los datos a la base de datos.
-                $Nivel = $_POST["Nivel"];
-                $IdEscolar = $_POST["IdEscolar"];
-                $sql = $conexion->query("INSERT into añoescolar(Id_AñoE, Descripcion_AÑ, Nivel) values(  $IdEscolar, '$NombreGrado', '$Nivel')");
-                
-                if ($sql==1) 
-                {
-                    header('location:../Lista_Anio.php?success=1');
-                } 
-                else 
-                {
-                    echo '<div class="alert alert-danger">Error al registrar</div>';
+            } else {
+                $stmt = $conexion->prepare("INSERT INTO añoescolar (Descripcion_AÑ, Nivel) VALUES (?, ?)");
+                $stmt->bind_param('ss', $NombreGrado, $Nivel);
+                if ($stmt->execute()) {
+                    $stmt->close();
+                    redirect('Lista_Anio.php?success=1');
                 }
+                echo '<div class="alert alert-danger">Error al registrar</div>';
+                $stmt->close();
             }
-
         }
-
-    } 
-    else 
-    {
-        echo '<div class="alert alert-warning">Algunos campos estan vacios</div>';
-    } ?>
-
-    <script>
-        window.history.replaceState(null, null, window.location.pathname);
-    </script>
-
-<?php
+    } else {
+        echo '<div class="alert alert-warning">Algunos campos están vacíos</div>';
+    }
 }
-
-?>

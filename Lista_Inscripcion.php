@@ -1,166 +1,74 @@
-<!DOCTYPE html>
-<html lang="es">
+<?php
+require_once __DIR__ . '/config/config.php';
+$conexion = db();
+require __DIR__ . '/inscripcion/Eliminar_Inscripcion.php';
 
-<head> <!--No se ve directamente pero es importante para la pagina, se trata de ciertos atributos de la misma */-->
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interfaz CRUD de Pais</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="../prueba/diseño/style.css" ;>
-</head>
+$pageTitle  = 'Inscripciones — Sistema de Información';
+$breadcrumb = 'Inscripción / Inscripciones';
+$active     = 'inscripcion';
+$topbarAction = '<a href="' . url('inscripcion/Ingresar_Inscripcion.php') . '" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Agregar</a>';
+require __DIR__ . '/includes/header.php';
+?>
 
-<body> <!--Lo visible de la pagina-->
-    <div class="d-flex">
-        <!-- La barra de la izquierda de seleccion -->
-        <div class="sidebar p-3">
-            <h4 class="text-black large-heading">MÓDULOS</h4>
-            <ul class="nav flex-column">
-                <li class="dropdown-item"><a class="nav-link" href="index.php"><i class="bi bi-house-fill"></i> Inicio</a></li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link" href="#" role="button"><i class="bi bi-globe-americas"></i> Domicilio</a>
-                    <a class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false"></i> <!-- Icono de flecha --></a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="../prueba/Lista_Pais.php">País</a></li>
-                        <li><a class="dropdown-item" href="../prueba/Lista_Estados.php">Estados</a></li>
-                        <li><a class="dropdown-item" href="../prueba/Lista_Municipios.php">Municipios</a></li>
-                        <li><a class="dropdown-item" href="../prueba/Lista_Parroquias.php">Parroquias</a></li>
-                        <li><a class="dropdown-item" href="../prueba/Lista_Ciudad.php">Ciudad</a></li>
-                    </ul>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link" href="../prueba/Consulta_Persona.php"><i class="bi bi-person-fill"></i> Personas</a>
-                    <a class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false"></i></a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="../prueba/Lista_Padres.php">Padres, Madres y/o Representantes</a></li>
-                        <li><a class="dropdown-item" href="../prueba/Lista_Estudiante.php">Estudiantes</a></li>
-                        <li><a class="dropdown-item" href="../prueba/Lista_Profesor.php">Profesores</a></li>
-                    </ul>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link" href="#"><i class="bi bi-person-vcard"></i> Inscripción</a>
-                    <a class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false"></i></a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="../prueba/Lista_Inscripcion.php">Inscripción</a></li>
-                        <li><a class="dropdown-item" href="../prueba/Lista_PeriodoEscolar.php">Periodo Escolar</a></li>
-                        <li><a class="dropdown-item" href="../prueba/Lista_Anio.php">Año Escolar</a></li>
-                    </ul>
-                </li>
-            </ul>
-        </div>
-
-        <!-- Contenido principal -->
-        <div class="main-content col">
-            <nav class="navbar bg-primary" data-bs-theme="dark">
-                <div class="container-fluid">
-                    <span class="navbar-brand mb-1 h6">Inscripción / Inscripciones Registradas</span>
-                    <a href="../prueba/inscripcion/Ingresar_Inscripcion.php" type="button" class="btn btn-info">Agregar</a>
-                </div>
-            </nav>
-            <div class="d-flex justify-content-end mt-4">
-                <form class="d-flex" id="searchForm" role="search">
-                    <input class="form-control me-2" type="search" id="searchInput" placeholder="Buscar" aria-label="Search">
-                    <button class="btn btn-outline-success" type="submit"><i class="bi bi-search"></i></button>
-                </form>
-            </div>
-            <?php
-
-            include "../prueba/conexion/conexion.php";
-            include "../prueba/inscripcion/Eliminar_Inscripcion.php";
-            if (isset($_GET['success'])) {
-                if ($_GET['success'] == 1) {
-                    echo '<div class="alert alert-success">Inscripción ingresado correctamente</div>';
-                } elseif ($_GET['success'] == 2) {
-                    echo '<div class="alert alert-success">Inscripción modificado correctamente</div>';
-                }
-            }
-
-            ?>
-            <table class="table table-striped mt-4"> <!--TABLA PRINCIPAL-->
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Nombre/Apellido del Estudiante</th>
-                        <th>Periodo Escolar</th>
-                        <th>Año Escolar</th>
-                        <th>Fecha de inscripcion</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody id="stateTableBody">
-
-                    <?php
-                    $sql = $conexion->query("SELECT 
-                        i.Id_Inscripcion,
-                        e.Id_Estudiante,
-                        p.Nombre AS Nombre_Estudiante,
-                        p.Apellido AS Apellido_Estudiante,
-                        pe.Descripcion_PE AS Descripcion_Periodo_Escolar,
-                        ae.Descripcion_AÑ AS Descripcion_Año_Escolar,
-                        i.Fecha_Inscripcion,
-                        i.Calificacion
-                        FROM 
-                            inscripcion i
-                        JOIN 
-                            estudiante e ON i.Id_Estudi = e.Id_Estudiante
-                        JOIN 
-                            persona p ON e.Id_Persona = p.Id_Persona
-                        JOIN 
-                            periodoescolar pe ON i.Id_Perio = pe.Id_PeriodoE
-                        JOIN 
-                            añoescolar ae ON i.Id_Ano = ae.Id_AñoE
-                        ORDER BY i.Id_Inscripcion ASC");
-
-                    while ($datos = $sql->fetch_object()) {
-                    ?>
-                        <tr>
-                            <td><?= $datos->Id_Inscripcion ?></td>
-                            <td><?= $datos->Nombre_Estudiante .' '. $datos->Apellido_Estudiante ?></td>
-                            <td><?= $datos->Descripcion_Periodo_Escolar ?></td>
-                            <td><?= $datos->Descripcion_Año_Escolar ?></td>
-                            <td><?= $datos->Fecha_Inscripcion ?></td>
-                            <td><?= $datos->Calificacion ?></td>
-                            <td>
-                                <a href="../prueba/inscripcion/Consultar_Inscripcion.php?id=<?= $datos->Id_Inscripcion ?>" class="btn btn-primary btn-sm"><i class="bi bi-eye"></i> Consultar</a>
-                                <a href="../prueba/inscripcion/Modificar_Inscripcion.php?id=<?= $datos->Id_Inscripcion ?>" class="btn btn-success btn-sm"><i class="bi bi-pencil-square"></i> Actualizar</a>
-                                <a onclick="return eliminar()" href="../prueba/Lista_Inscripcion.php?id=<?= $datos->Id_Inscripcion ?>" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i> Eliminar</a>
-                            </td>
-                        </tr>
-                    <?php
-                    }
-                    ?>
-
-                </tbody>
-            </table><!--TABLA PRINCIPAL-->
-            <nav>
-                <ul class="pagination">
-                    <li class="page-item"><a class="page-link" href="#">Anterior</a></li>
-                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                    <li class="page-item"><a class="page-link" href="#">2</a></li>
-                    <li class="page-item"><a class="page-link" href="#">Siguiente</a></li>
-                </ul>
-            </nav>
-        </div>
+<div class="card-surface">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h2 class="page-heading mb-0">Inscripciones registradas</h2>
+        <form class="d-flex" id="searchForm" role="search">
+            <input class="form-control" type="search" id="searchInput" placeholder="Buscar inscripción..." aria-label="Buscar">
+        </form>
     </div>
 
+    <?php
+    if (isset($_GET['success'])) {
+        if ($_GET['success'] == 1) echo '<div class="alert alert-success">Inscripción ingresada correctamente</div>';
+        elseif ($_GET['success'] == 2) echo '<div class="alert alert-success">Inscripción modificada correctamente</div>';
+    }
+    echo $eliminarMensaje ?? '';
+    ?>
 
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Estudiante</th>
+                    <th>Periodo escolar</th>
+                    <th>Año escolar</th>
+                    <th>Fecha</th>
+                    <th>Calificación</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php
+                $sql = $conexion->query("SELECT i.Id_Inscripcion, i.Fecha_Inscripcion, i.Calificacion,
+                        p.Nombre AS Nombre_Estudiante, p.Apellido AS Apellido_Estudiante,
+                        pe.Descripcion_PE AS Periodo, ae.Descripcion_AÑ AS Anio
+                    FROM inscripcion i
+                    JOIN estudiante e ON i.Id_Estudi = e.Id_Estudiante
+                    JOIN persona p ON e.Id_Persona = p.Id_Persona
+                    JOIN periodoescolar pe ON i.Id_Perio = pe.Id_PeriodoE
+                    JOIN añoescolar ae ON i.Id_Ano = ae.Id_AñoE
+                    ORDER BY i.Id_Inscripcion ASC");
+                while ($datos = $sql->fetch_object()) {
+                ?>
+                    <tr>
+                        <td><?= e($datos->Id_Inscripcion) ?></td>
+                        <td><?= e($datos->Nombre_Estudiante . ' ' . $datos->Apellido_Estudiante) ?></td>
+                        <td><?= e($datos->Periodo) ?></td>
+                        <td><?= e($datos->Anio) ?></td>
+                        <td><?= e($datos->Fecha_Inscripcion) ?></td>
+                        <td><?= e($datos->Calificacion) ?></td>
+                        <td class="text-end text-nowrap">
+                            <a href="<?= url('inscripcion/Consultar_Inscripcion.php?id=' . urlencode($datos->Id_Inscripcion)) ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
+                            <a href="<?= url('inscripcion/Modificar_Inscripcion.php?id=' . urlencode($datos->Id_Inscripcion)) ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil-square"></i></a>
+                            <a href="<?= url('Lista_Inscripcion.php?id=' . urlencode($datos->Id_Inscripcion)) ?>" class="btn btn-sm btn-outline-danger" data-confirm="¿Eliminar esta inscripción?"><i class="bi bi-trash"></i></a>
+                        </td>
+                    </tr>
+                <?php } ?>
+            </tbody>
+        </table>
+    </div>
+</div>
 
-    <script>
-        function eliminar() {
-
-            if (confirm("¿Estás seguro de que deseas eliminar este registro?")) {
-
-                return true;
-            } else {
-                return false;
-            }
-        }
-    </script>
-
-
-
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js" integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy" crossorigin="anonymous"></script>
-</body>
-
-</html>
+<?php require __DIR__ . '/includes/footer.php'; ?>

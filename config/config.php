@@ -17,6 +17,12 @@
 error_reporting(E_ALL);
 ini_set('display_errors', getenv('APP_DEBUG') === 'false' ? '0' : '1');
 
+// Buffer de salida: permite que redirect()/header() funcionen aunque una página
+// ya haya impreso HTML (varias vistas incluyen su controlador después del layout).
+if (ob_get_level() === 0) {
+    ob_start();
+}
+
 // ---------------------------------------------------------------------------
 // Base URL dinámica.
 // Directorio raíz del proyecto = carpeta padre de este archivo (config/).

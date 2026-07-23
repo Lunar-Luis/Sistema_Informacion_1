@@ -1,35 +1,34 @@
 <?php
-
+/** Modificación de año/grado escolar. Requiere $conexion. Consultas preparadas. */
 if (!empty($_POST["btnModificar"])) {
-    if (!empty($_POST["NombreGrado"]) and !empty($_POST["Nivel"])) {
-
-
-
-        //Una vez que el estatus fue verificado, verificamos que el nombre del país no contenga números ni caracteres especiales
+    if (!empty($_POST["NombreGrado"]) && !empty($_POST["Nivel"])) {
         if (preg_match('/[#$%^&*()+=\-\[\]\';,.\/{}|":<>?~\\\\]/', $_POST["NombreGrado"])) {
             echo '<div class="alert alert-danger">El nombre del Grado no puede contener caracteres especiales</div>';
         } else {
-            //Aquí verificamos si el país ya existe
-            $NombreGrado = $_POST["NombreGrado"];
-            $id = $_POST["IdEscolar"];
+            $NombreGrado = ucfirst(strtolower(trim($_POST["NombreGrado"])));
+            $id          = (int) $_POST["IdEscolar"];
+            $Nivel       = $_POST["Nivel"];
 
-            $validar = "SELECT * FROM añoescolar WHERE Descripcion_AÑ='$NombreGrado' AND Id_AñoE != $id";
-            $validando = $conexion->query($validar);
+            $stmt = $conexion->prepare("SELECT Id_AñoE FROM añoescolar WHERE Descripcion_AÑ = ? AND Id_AñoE != ?");
+            $stmt->bind_param('si', $NombreGrado, $id);
+            $stmt->execute();
+            $duplicado = $stmt->get_result()->num_rows > 0;
+            $stmt->close();
 
-            if ($validando->num_rows > 0) {
+            if ($duplicado) {
                 echo '<div class="alert alert-danger">El Nombre del Grado ya se encuentra registrado</div>';
             } else {
-                //Si llegamos hasta aquí quiere decir que todo está correcto y podemos ingresar los datos a la base de datos.
-                $Nivel = $_POST["Nivel"];
-                $sql = $conexion->query("UPDATE añoescolar SET Descripcion_AÑ='$NombreGrado', Nivel='$Nivel' WHERE Id_AñoE=$id");
-                if ($sql == 1) {
-                    header('location:../Lista_Anio.php?success=2');
-                } else {
-                    echo '<div class="alert alert-danger">Error al actualizar el Año Escolar.</div>';
+                $stmt = $conexion->prepare("UPDATE añoescolar SET Descripcion_AÑ = ?, Nivel = ? WHERE Id_AñoE = ?");
+                $stmt->bind_param('ssi', $NombreGrado, $Nivel, $id);
+                if ($stmt->execute()) {
+                    $stmt->close();
+                    redirect('Lista_Anio.php?success=2');
                 }
+                echo '<div class="alert alert-danger">Error al actualizar el Año Escolar.</div>';
+                $stmt->close();
             }
         }
     } else {
-        echo '<div class="alert alert-warning">Algunos campos estan vacios</div>';
+        echo '<div class="alert alert-warning">Algunos campos están vacíos</div>';
     }
 }
