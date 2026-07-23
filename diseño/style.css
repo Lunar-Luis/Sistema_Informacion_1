@@ -293,7 +293,35 @@ body {
 /* Barra superior azul clásica -> tono de marca. */
 .navbar.bg-primary { background-color: var(--brand) !important; }
 
-/* Contenedores de formulario clásicos: tarjeta con aire. */
-.main-content .col-9,
-.main-content .col-12 { }
-.border-info { border-color: var(--border) !important; }
+/* ---- Cuerpos de formulario con el maquetado clásico dentro de una tarjeta ----
+   Hace que los grupos de campos (.d-flex + .me-3) se distribuyan y ajusten bien,
+   funcione o no la grilla de Bootstrap. */
+.card-surface .d-flex {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.25rem;
+    align-items: flex-end;
+}
+.card-surface .d-flex > div { margin-right: 0 !important; }
+.card-surface .d-grid.d-md-block { display: block !important; }
+.card-surface .form-control,
+.card-surface .form-select {
+    min-width: 200px;
+    max-width: 360px;
+}
+.card-surface .border-bottom,
+.card-surface .border-info {
+    border-color: var(--border) !important;
+    padding-bottom: 1.1rem !important;
+    margin-bottom: 1.1rem;
+}
+.card-surface h6 {
+    margin-top: .75rem;
+    margin-bottom: .5rem;
+    font-weight: 700;
+    color: var(--brand-dark);
+}
+.card-surface h6 u,
+.card-surface .form-label u,
+.card-surface label u { text-decoration: none; }
+.card-surface .btn { margin-top: .25rem; }
